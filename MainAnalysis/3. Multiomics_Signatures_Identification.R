@@ -446,15 +446,18 @@ run_multistate_analysis <- function(data1, new_names, covs_P, traits) {
   prepare_data <- function(data1, new_names) {
     datatrans_list <- list()
     # Create 9 transition patterns
-    for(i in 1:9) {
-      time_cols <- c(1, (2+(i-1)*3):(4+(i-1)*3))
-      common_cols <- c(29:46, 55:2974)
-      
-      datatrans_list[[i]] <- data1[, c(time_cols, common_cols)]
-      datatrans_list[[i]]$transpattern <- i
-      
-      colnames(datatrans_list[[i]]) <- new_names
-    }
+keep <- list(rep(TRUE, nrow(data1)), rep(TRUE, nrow(data1)), rep(TRUE, nrow(data1)),
+             data1$trans1 == 1, data1$trans1 == 1,  
+             data1$trans2 == 1, data1$trans2 == 1, 
+             data1$trans4 == 1,                   
+             data1$trans6 == 1)                    
+for(i in 1:9) {
+  time_cols <- c(1, (2+(i-1)*3):(4+(i-1)*3))
+  common_cols <- c(29:46, 55:2974)
+  datatrans_list[[i]] <- data1[keep[[i]], c(time_cols, common_cols)]
+  datatrans_list[[i]]$transpattern <- i
+  colnames(datatrans_list[[i]]) <- new_names
+}
     # Combine all transitions
     dataall1 <- do.call(rbind, datatrans_list)
     dataall1$trans <- dataall1$failcode
